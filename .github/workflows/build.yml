@@ -8,6 +8,7 @@ on:
         type: string
   push:
     branches:
+      - main
       - master
 
 permissions:
@@ -86,12 +87,30 @@ jobs:
         distribution: 'temurin'
         java-version: '21'
 
-    - name: Decode Keystore
-      uses: timheuer/base64-to-file@v2.0.0
-      id: android_keystore
-      with:
-        fileName: "android_keystore.jks"
-        encodedString: ${{ secrets.APP_KEYSTORE_BASE64 }}
+    - name: Prepare keystore
+      env:
+        KS_B64: ${{ secrets.APP_KEYSTORE_BASE64 }}
+        KS_PASS: ${{ secrets.APP_KEYSTORE_PASSWORD }}
+        KS_ALIAS: ${{ secrets.APP_KEYSTORE_ALIAS }}
+        KEY_PASS: ${{ secrets.APP_KEY_PASSWORD }}
+      run: |
+        KS_FILE="$RUNNER_TEMP/android_keystore.jks"
+        if [ -n "$KS_B64" ]; then
+          echo "Using keystore from repository secrets"
+          echo "$KS_B64" | base64 -d > "$KS_FILE"
+        else
+          echo "No keystore secrets found - generating a temporary one (APK signature will change on every build)"
+          KS_PASS="alienng-temp-pass"
+          KS_ALIAS="alienng"
+          KEY_PASS="alienng-temp-pass"
+          keytool -genkeypair -keystore "$KS_FILE" -alias "$KS_ALIAS" \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass "$KS_PASS" -keypass "$KEY_PASS" -dname "CN=AlienNG"
+        fi
+        echo "KS_FILE=$KS_FILE" >> "$GITHUB_ENV"
+        echo "KS_PASS=$KS_PASS" >> "$GITHUB_ENV"
+        echo "KS_ALIAS=$KS_ALIAS" >> "$GITHUB_ENV"
+        echo "KEY_PASS=$KEY_PASS" >> "$GITHUB_ENV"
 
     - name: Build APK
       run: |
@@ -99,8 +118,12 @@ jobs:
         echo "sdk.dir=${ANDROID_HOME}" > local.properties
         chmod 755 gradlew
         ./gradlew licenseFdroidReleaseReport
-        ./gradlew assembleRelease -Pandroid.injected.signing.store.file=${{ steps.android_keystore.outputs.filePath }} -Pandroid.injected.signing.store.password=${{ secrets.APP_KEYSTORE_PASSWORD }} -Pandroid.injected.signing.key.alias=${{ secrets.APP_KEYSTORE_ALIAS }} -Pandroid.injected.signing.key.password=${{ secrets.APP_KEY_PASSWORD }}
-    
+        ./gradlew assembleRelease \
+          -Pandroid.injected.signing.store.file="$KS_FILE" \
+          -Pandroid.injected.signing.store.password="$KS_PASS" \
+          -Pandroid.injected.signing.key.alias="$KS_ALIAS" \
+          -Pandroid.injected.signing.key.password="$KEY_PASS"
+
     - name: Upload arm64-v8a APK
       uses: actions/upload-artifact@v7
       if: ${{  success() }}
