@@ -149,6 +149,7 @@ fun GroupPagerPage(
                 onRefresh = { mainViewModel.onAction(MainAction.UpdateGroupSubscription(groupId)) },
                 modifier = Modifier
                     .align(Alignment.TopCenter)
+                    .padding(top = contentPadding.calculateTopPadding())
                     .onSizeChanged { infoHeightPx = it.height }
             )
         }

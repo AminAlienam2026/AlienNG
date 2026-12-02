@@ -1,5 +1,14 @@
 package com.v2ray.ang.ui.main
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.Modifier
+import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.clickable
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
@@ -10,7 +19,7 @@ import com.v2ray.ang.extension.isComplexType
 import com.v2ray.ang.ui.compose.AppDropdownMenuItems
 import com.v2ray.ang.ui.compose.SelectListDialog
 
-private enum class ImportMenuAction(@StringRes val labelRes: Int, val action: MainAction) {
+internal enum class ImportMenuAction(@StringRes val labelRes: Int, val action: MainAction) {
     QRCode(R.string.menu_item_import_config_qrcode, MainAction.ImportQRcode),
     Clipboard(R.string.menu_item_import_config_clipboard, MainAction.ImportClipboard),
     LocalFile(R.string.menu_item_import_config_local, MainAction.ImportConfigLocal),
@@ -101,4 +110,51 @@ fun ShareMethodDialog(
         },
         onDismiss = onDismiss
     )
+}
+
+/** One compact row of the glass menus, with a hairline divider under it. */
+@Composable
+fun GlassMenuRow(text: String, showDivider: Boolean, onClick: () -> Unit) {
+    Column {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onClick)
+                .padding(horizontal = 20.dp, vertical = 12.dp)
+        )
+        if (showDivider) {
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                thickness = 0.5.dp,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+            )
+        }
+    }
+}
+
+@Composable
+fun GlassImportMenuRows(onAction: (MainAction) -> Unit) {
+    val items = ImportMenuAction.entries
+    items.forEachIndexed { index, item ->
+        GlassMenuRow(
+            text = stringResource(item.labelRes),
+            showDivider = index < items.lastIndex,
+            onClick = { onAction(item.action) }
+        )
+    }
+}
+
+@Composable
+fun GlassMoreMenuRows(onSelected: (MainMoreMenuAction) -> Unit) {
+    val items = MainMoreMenuAction.entries
+    items.forEachIndexed { index, item ->
+        GlassMenuRow(
+            text = stringResource(item.labelRes),
+            showDivider = index < items.lastIndex,
+            onClick = { onSelected(item) }
+        )
+    }
 }

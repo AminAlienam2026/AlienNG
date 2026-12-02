@@ -1,5 +1,25 @@
 package com.v2ray.ang.ui.main
 
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -61,6 +81,9 @@ fun MainScreen(
     val isDarkTheme = LocalDarkTheme.current
     val scope = rememberCoroutineScope()
     var currentTabIndex by rememberSaveable { mutableStateOf(0) }
+    // 0 = none, 1 = import (+) menu, 2 = more menu
+    var topMenu by remember { mutableIntStateOf(0) }
+    BackHandler(enabled = topMenu != 0) { topMenu = 0 }
     val currentTab = MainTab.entries[currentTabIndex.coerceIn(0, MainTab.entries.lastIndex)]
     BackHandler(enabled = currentTab != MainTab.Home) { currentTabIndex = MainTab.Home.ordinal }
     var showSearch by remember { mutableStateOf(false) }
@@ -169,7 +192,11 @@ fun MainScreen(
 
         Box(Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxSize().layerBackdrop(backdrop)) {
-                if (currentTab == MainTab.Home) {
+                AnimatedVisibility(
+                    visible = currentTab == MainTab.Home,
+                    enter = fadeIn(tween(240)),
+                    exit = fadeOut(tween(160))
+                ) {
             if (groups.isNotEmpty()) {
                 Box(
                     modifier = Modifier
@@ -219,15 +246,23 @@ fun MainScreen(
                     }
                 }
             }
-                } else {
+                }
+                AnimatedVisibility(
+                    visible = currentTab == MainTab.Menu,
+                    enter = fadeIn(tween(240)),
+                    exit = fadeOut(tween(160))
+                ) {
                     MainMenuBackground()
                 }
             }
-            if (currentTab == MainTab.Home) {
+            AnimatedVisibility(
+                visible = currentTab == MainTab.Home,
+                modifier = Modifier.align(Alignment.TopCenter),
+                enter = fadeIn(tween(240)) + slideInVertically(tween(260)) { -it / 3 },
+                exit = fadeOut(tween(160)) + slideOutVertically(tween(200)) { -it / 3 }
+            ) {
                 Column(
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .onSizeChanged { topOverlayHeightPx = it.height }
+                    modifier = Modifier.onSizeChanged { topOverlayHeightPx = it.height }
                 ) {
                     MainTopBar(
                         isLoading = isLoading,
@@ -243,21 +278,8 @@ fun MainScreen(
                             showSearch = false
                         },
                         onSearchToggle = { show: Boolean -> showSearch = show },
-                        onAction = onAction,
-                        onMoreMenuAction = { action ->
-                            when (action) {
-                                MainMoreMenuAction.RestartService -> onAction(MainAction.RestartService)
-                                MainMoreMenuAction.DeleteAll -> showDelAllConfirm = true
-                                MainMoreMenuAction.DeleteDuplicate -> showDelDuplicateConfirm = true
-                                MainMoreMenuAction.DeleteInvalid -> showDelInvalidConfirm = true
-                                MainMoreMenuAction.ExportAll -> onAction(MainAction.ExportAll)
-                                MainMoreMenuAction.LocateSelected -> onAction(MainAction.LocateSelectedServer)
-                                MainMoreMenuAction.SortByTestResults -> onAction(MainAction.SortByTestResults)
-                                MainMoreMenuAction.TestAll -> onAction(MainAction.TestAllServers)
-                                MainMoreMenuAction.TestAllRealPing -> onAction(MainAction.TestRealAllServers)
-                                MainMoreMenuAction.UpdateSubscriptions -> onAction(MainAction.UpdateSubscriptions)
-                            }
-                        },
+                        onImportMenuClick = { topMenu = 1 },
+                        onMoreMenuClick = { topMenu = 2 },
                         backdrop = backdrop
                     )
                     if (groups.size > 1) {
@@ -265,6 +287,7 @@ fun MainScreen(
                             groups = groups,
                             selectedTabIndex = pagerState.currentPage.coerceIn(0, groups.lastIndex),
                             mainViewModel = mainViewModel,
+                            backdrop = backdrop,
                             onTabClick = { targetIndex ->
                                 scope.launch {
                                     pagerState.navigateToPageOptimized(
@@ -278,7 +301,11 @@ fun MainScreen(
 
                 }
             }
-            if (currentTab == MainTab.Menu) {
+            AnimatedVisibility(
+                visible = currentTab == MainTab.Menu,
+                enter = fadeIn(tween(240)) + scaleIn(tween(260), initialScale = 0.96f),
+                exit = fadeOut(tween(140)) + scaleOut(tween(160), targetScale = 0.98f)
+            ) {
                 MainMenuPage(
                     backdrop = backdrop,
                     onNavigate = onNavigate,
@@ -294,13 +321,18 @@ fun MainScreen(
                     .onSizeChanged { bottomBarHeightPx = it.height },
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                if (currentTab == MainTab.Home) {
+                AnimatedVisibility(
+                    visible = currentTab == MainTab.Home,
+                    enter = fadeIn(tween(220)) + slideInVertically(tween(260)) { it / 2 },
+                    exit = fadeOut(tween(140)) + slideOutVertically(tween(180)) { it / 2 }
+                ) {
                     MainBottomBar(
                         displayText = displayText,
                         isRunning = isRunning,
                         isDarkTheme = isDarkTheme,
                         onAction = onAction,
-                        applyNavigationBarInsets = false
+                        applyNavigationBarInsets = false,
+                        backdrop = backdrop
                     )
                 }
                 MainNavBar(
@@ -308,6 +340,73 @@ fun MainScreen(
                     onSelect = { currentTabIndex = it.ordinal },
                     backdrop = backdrop
                 )
+            }
+            val menuVisible = topMenu != 0
+            val lastMenuHolder = remember { intArrayOf(1) }
+            if (menuVisible) lastMenuHolder[0] = topMenu
+            val menuOnLeft = lastMenuHolder[0] == 1
+            if (menuVisible) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null
+                        ) { topMenu = 0 }
+                )
+            }
+            val menuShape = RoundedCornerShape(28.dp)
+            val menuMaxHeight = LocalConfiguration.current.screenHeightDp.dp - 200.dp
+            val menuOrigin = TransformOrigin(if (menuOnLeft) 0f else 1f, 0f)
+            AnimatedVisibility(
+                visible = menuVisible,
+                modifier = Modifier
+                    .align(if (menuOnLeft) Alignment.TopStart else Alignment.TopEnd)
+                    .statusBarsPadding()
+                    .padding(top = 72.dp, start = 16.dp, end = 16.dp),
+                enter = fadeIn(tween(140)) + scaleIn(
+                    animationSpec = spring(dampingRatio = 0.72f, stiffness = 520f),
+                    initialScale = 0.82f,
+                    transformOrigin = menuOrigin
+                ),
+                exit = fadeOut(tween(110)) + scaleOut(
+                    animationSpec = tween(130),
+                    targetScale = 0.9f,
+                    transformOrigin = menuOrigin
+                )
+            ) {
+                Column(
+                    modifier = Modifier
+                        .widthIn(min = 210.dp, max = 280.dp)
+                        .heightIn(max = menuMaxHeight)
+                        .liquidGlass(backdrop, menuShape, glassSurfaceColor(), glassFallbackColor())
+                        .clip(menuShape)
+                        .verticalScroll(rememberScrollState())
+                        .padding(vertical = 6.dp)
+                ) {
+                    if (lastMenuHolder[0] == 1) {
+                        GlassImportMenuRows { action ->
+                            topMenu = 0
+                            onAction(action)
+                        }
+                    } else {
+                        GlassMoreMenuRows { action ->
+                            topMenu = 0
+                            when (action) {
+                                MainMoreMenuAction.RestartService -> onAction(MainAction.RestartService)
+                                MainMoreMenuAction.DeleteAll -> showDelAllConfirm = true
+                                MainMoreMenuAction.DeleteDuplicate -> showDelDuplicateConfirm = true
+                                MainMoreMenuAction.DeleteInvalid -> showDelInvalidConfirm = true
+                                MainMoreMenuAction.ExportAll -> onAction(MainAction.ExportAll)
+                                MainMoreMenuAction.LocateSelected -> onAction(MainAction.LocateSelectedServer)
+                                MainMoreMenuAction.SortByTestResults -> onAction(MainAction.SortByTestResults)
+                                MainMoreMenuAction.TestAll -> onAction(MainAction.TestAllServers)
+                                MainMoreMenuAction.TestAllRealPing -> onAction(MainAction.TestRealAllServers)
+                                MainMoreMenuAction.UpdateSubscriptions -> onAction(MainAction.UpdateSubscriptions)
+                            }
+                        }
+                    }
+                }
             }
         }
     }

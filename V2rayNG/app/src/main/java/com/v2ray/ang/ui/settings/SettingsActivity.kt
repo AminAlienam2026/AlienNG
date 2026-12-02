@@ -1,5 +1,12 @@
 package com.v2ray.ang.ui.settings
 
+import com.v2ray.ang.ui.main.MainMenuBackground
+import com.v2ray.ang.ui.main.GlassCard
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import com.kyant.backdrop.backdrops.layerBackdrop
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.foundation.layout.Box
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Build
@@ -231,13 +238,22 @@ fun SettingsScreen(
             )
         }
     ) { innerPadding ->
+        val backgroundState = rememberUpdatedState(MaterialTheme.colorScheme.background)
+        val backdrop = rememberLayerBackdrop {
+            drawRect(backgroundState.value)
+            drawContent()
+        }
+        Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+        Box(modifier = Modifier.fillMaxSize().layerBackdrop(backdrop)) { MainMenuBackground() }
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
                 .verticalScrollbar(scrollState)
                 .verticalScroll(scrollState)
+                .padding(horizontal = 12.dp)
         ) {
+            Spacer(modifier = Modifier.height(8.dp))
+            GlassCard(backdrop) {
             CollapsiblePreferenceGroupHeader(
                 title = stringResource(R.string.title_ui_settings),
                 expanded = uiSettingsExpanded,
@@ -316,6 +332,9 @@ fun SettingsScreen(
                 )
             }
 
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            GlassCard(backdrop) {
             CollapsiblePreferenceGroupHeader(
                 title = stringResource(R.string.title_vpn_settings),
                 expanded = vpnSettingsExpanded,
@@ -413,6 +432,9 @@ fun SettingsScreen(
                 )
             }
 
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            GlassCard(backdrop) {
             CollapsiblePreferenceGroupHeader(
                 title = stringResource(R.string.title_core_settings),
                 expanded = coreSettingsExpanded,
@@ -517,6 +539,9 @@ fun SettingsScreen(
                 )
             }
 
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            GlassCard(backdrop) {
             CollapsiblePreferenceGroupHeader(
                 title = stringResource(R.string.title_mux_settings),
                 expanded = muxSettingsExpanded,
@@ -553,6 +578,9 @@ fun SettingsScreen(
                 )
             }
 
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            GlassCard(backdrop) {
             CollapsiblePreferenceGroupHeader(
                 title = stringResource(R.string.title_fragment_settings),
                 expanded = fragmentSettingsExpanded,
@@ -593,6 +621,9 @@ fun SettingsScreen(
                 )
             }
 
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            GlassCard(backdrop) {
             CollapsiblePreferenceGroupHeader(
                 title = stringResource(R.string.title_observatory_settings),
                 expanded = observatorySettingsExpanded,
@@ -645,6 +676,9 @@ fun SettingsScreen(
                 )
             }
 
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            GlassCard(backdrop) {
             CollapsiblePreferenceGroupHeader(
                 title = stringResource(R.string.title_advanced),
                 expanded = advancedSettingsExpanded,
@@ -682,6 +716,9 @@ fun SettingsScreen(
                 )
             }
 
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            GlassCard(backdrop) {
             CollapsiblePreferenceGroupHeader(
                 title = stringResource(R.string.title_mode_settings),
                 expanded = modeSettingsExpanded,
@@ -729,8 +766,10 @@ fun SettingsScreen(
                 )
             }
 
+            }
             Spacer(modifier = Modifier.height(24.dp))
             NavigationBarsSpacer()
+        }
         }
     }
 }

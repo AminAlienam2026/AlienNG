@@ -1,5 +1,6 @@
 package com.v2ray.ang.ui.main
 
+import com.kyant.backdrop.Backdrop
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -72,7 +73,8 @@ fun MainBottomBar(
     isDarkTheme: Boolean,
     onAction: (MainAction) -> Unit,
     modifier: Modifier = Modifier,
-    applyNavigationBarInsets: Boolean = true
+    applyNavigationBarInsets: Boolean = true,
+    backdrop: Backdrop? = null
 ) {
     val scope = rememberCoroutineScope()
     val rotationAnim = remember { Animatable(0f) }
@@ -113,12 +115,20 @@ fun MainBottomBar(
                     .height(trackHeight)
             ) {
                 // The clipped layer is separate from the button so its shadow is never cut off.
-                Box(
-                    modifier = Modifier
-                        .matchParentSize()
+                val trackStyle = if (backdrop != null) {
+                    Modifier
+                        .liquidGlass(backdrop, CircleShape, glassSurfaceColor(), glassFallbackColor())
+                        .clip(CircleShape)
+                } else {
+                    Modifier
                         .shadow(elevation = 3.dp, shape = CircleShape)
                         .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                }
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .then(trackStyle)
                         .clickable(onClick = { onAction(MainAction.TestCurrentServer) })
                 )
                 CompositionLocalProvider(LocalLayoutDirection provides textLayoutDirection) {
