@@ -71,7 +71,8 @@ fun MainBottomBar(
     isRunning: Boolean,
     isDarkTheme: Boolean,
     onAction: (MainAction) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    applyNavigationBarInsets: Boolean = true
 ) {
     val scope = rememberCoroutineScope()
     val rotationAnim = remember { Animatable(0f) }
@@ -97,7 +98,10 @@ fun MainBottomBar(
             // instead of stretching across the whole screen.
             .widthIn(max = BAR_MAX_WIDTH)
             .fillMaxWidth()
-            .windowInsetsPadding(WindowInsets.navigationBars)
+            .then(
+                if (applyNavigationBarInsets) Modifier.windowInsetsPadding(WindowInsets.navigationBars)
+                else Modifier
+            )
             .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 14.dp)
     ) {
         // Forced left-to-right so that the button stays on the physical right edge in every language;

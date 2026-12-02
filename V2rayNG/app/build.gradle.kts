@@ -182,6 +182,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.coil.compose)
+    implementation(libs.kyant.backdrop)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 

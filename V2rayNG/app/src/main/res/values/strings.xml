@@ -485,6 +485,8 @@
     <string name="share_subscription_qrcode">QR code</string>
     <string name="share_subscription_clipboard">Export to clipboard</string>
 
+    <string name="nav_home">Home</string>
+    <string name="nav_menu">Menu</string>
     <string name="title_pref_theme_accent">App color theme</string>
     <string-array name="theme_accent_entries">
         <item>Default</item>

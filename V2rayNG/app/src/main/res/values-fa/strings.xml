@@ -484,6 +484,8 @@
     <string name="share_subscription_qrcode">کد QR</string>
     <string name="share_subscription_clipboard">خروجی گرفتن در کلیپ‌ بورد</string>
 
+    <string name="nav_home">خانه</string>
+    <string name="nav_menu">منو</string>
     <string name="title_pref_theme_accent">رنگ تم برنامه</string>
     <string-array name="theme_accent_entries">
         <item>پیش‌فرض</item>
