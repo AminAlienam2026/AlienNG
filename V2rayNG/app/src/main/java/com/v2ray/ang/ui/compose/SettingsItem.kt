@@ -1,5 +1,10 @@
 package com.v2ray.ang.ui.compose
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -47,8 +52,10 @@ fun CollapsiblePreferenceGroupHeader(
     title: String,
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    icon: Int = R.drawable.ic_settings_24dp
 ) {
+    val angle by animateFloatAsState(if (expanded) 180f else 0f, label = "chevron")
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -56,10 +63,20 @@ fun CollapsiblePreferenceGroupHeader(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        val accent = MaterialTheme.colorScheme.primary
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .background(Brush.verticalGradient(listOf(accent, accent.copy(alpha = 0.65f))), RoundedCornerShape(11.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(painterResource(icon), null, Modifier.size(20.dp), MaterialTheme.colorScheme.onPrimary)
+        }
+        Spacer(Modifier.width(12.dp))
         Text(
             text = title,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.secondary,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f)
         )
         Icon(
@@ -68,7 +85,7 @@ fun CollapsiblePreferenceGroupHeader(
             tint = MaterialTheme.colorScheme.secondary,
             modifier = Modifier
                 .size(24.dp)
-                .rotate(if (expanded) 180f else 0f)
+                .rotate(angle)
         )
     }
 }
@@ -253,14 +270,9 @@ fun SettingsSwitchItem(
         } else null,
         modifier = modifier,
         trailing = {
-            Switch(
+            GlassSwitch(
                 checked = checked,
                 onCheckedChange = if (enabled) onCheckedChange else null,
-                modifier = Modifier.scale(0.8f),
-                colors = SwitchDefaults.colors(
-                    checkedThumbColor = MaterialTheme.colorScheme.onSecondary,
-                    checkedTrackColor = MaterialTheme.colorScheme.secondary
-                ),
                 enabled = enabled
             )
         }

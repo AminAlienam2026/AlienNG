@@ -1,5 +1,6 @@
 package com.v2ray.ang.ui.main
 
+import com.v2ray.ang.ui.compose.glassPress
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -60,12 +61,6 @@ fun MainTopBar(
     val iconTint = MaterialTheme.colorScheme.onSurface
 
     Box(modifier = modifier.fillMaxWidth()) {
-        // Blurred strip behind the whole bar (status bar included)
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .blurScrim(backdrop, MaterialTheme.colorScheme.background)
-        )
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -79,6 +74,7 @@ fun MainTopBar(
                 Box(
                     modifier = Modifier
                         .size(52.dp)
+                        .glassPress()
                         .liquidGlass(backdrop, CircleShape, glassColor, glassFallback)
                         .clip(CircleShape)
                         .clickable { onSearchClose() },
@@ -99,6 +95,7 @@ fun MainTopBar(
                     modifier = Modifier
                         .weight(1f)
                         .height(52.dp)
+                        .glassPress()
                         .liquidGlass(backdrop, CircleShape, glassColor, glassFallback)
                         .clip(CircleShape)
                         .padding(horizontal = 20.dp),
@@ -133,6 +130,7 @@ fun MainTopBar(
                 Row(
                     modifier = Modifier
                         .height(52.dp)
+                        .glassPress()
                         .liquidGlass(backdrop, CircleShape, glassColor, glassFallback)
                         .clip(CircleShape)
                         .padding(horizontal = 4.dp),
@@ -158,6 +156,7 @@ fun MainTopBar(
                 Box(
                     modifier = Modifier
                         .size(52.dp)
+                        .glassPress()
                         .liquidGlass(backdrop, CircleShape, glassColor, glassFallback)
                         .clip(CircleShape)
                         .clickable { onImportMenuClick() },
@@ -190,6 +189,7 @@ fun MainTopBar(
                 Row(
                     modifier = Modifier
                         .height(52.dp)
+                        .glassPress()
                         .liquidGlass(backdrop, CircleShape, glassColor, glassFallback)
                         .clip(CircleShape)
                         .padding(horizontal = 4.dp),

@@ -588,4 +588,12 @@
     <string name="sub_info_open_page">باز کردن صفحه اطلاعات اشتراک</string>
     <string name="sub_info_unlimited">نامحدود</string>
 
+    <string name="title_pref_glass_level">شدت لیکویید گلس</string>
+    <string-array name="glass_level_entries">
+        <item>خیلی زیاد</item>
+        <item>زیاد</item>
+        <item>معمولی</item>
+        <item>کم</item>
+        <item>خاموش</item>
+    </string-array>
 </resources>

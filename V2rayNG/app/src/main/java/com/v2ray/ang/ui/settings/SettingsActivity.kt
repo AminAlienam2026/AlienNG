@@ -1,5 +1,6 @@
 package com.v2ray.ang.ui.settings
 
+import com.v2ray.ang.ui.compose.GlassLevel
 import com.v2ray.ang.ui.main.MainMenuBackground
 import com.v2ray.ang.ui.main.GlassCard
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
@@ -301,6 +302,13 @@ fun SettingsScreen(
                     }
                 )
                 SettingsListItem(
+                    title = stringResource(R.string.title_pref_glass_level),
+                    entries = stringArrayResource(R.array.glass_level_entries).toList(),
+                    values = listOf("2.4", "1.6", "1.0", "0.5", "0"),
+                    selectedValue = GlassLevel.value,
+                    onSelected = { GlassLevel.value = it }
+                )
+                SettingsListItem(
                     title = stringResource(R.string.title_pref_theme_accent),
                     entries = themeAccentEntries,
                     values = themeAccentValues,
@@ -337,6 +345,7 @@ fun SettingsScreen(
             GlassCard(backdrop) {
             CollapsiblePreferenceGroupHeader(
                 title = stringResource(R.string.title_vpn_settings),
+                icon = R.drawable.ic_lock_24dp,
                 expanded = vpnSettingsExpanded,
                 onExpandedChange = { vpnSettingsExpanded = it }
             )
@@ -437,6 +446,7 @@ fun SettingsScreen(
             GlassCard(backdrop) {
             CollapsiblePreferenceGroupHeader(
                 title = stringResource(R.string.title_core_settings),
+                icon = R.drawable.ic_source_code_24dp,
                 expanded = coreSettingsExpanded,
                 onExpandedChange = { coreSettingsExpanded = it }
             )
@@ -544,6 +554,7 @@ fun SettingsScreen(
             GlassCard(backdrop) {
             CollapsiblePreferenceGroupHeader(
                 title = stringResource(R.string.title_mux_settings),
+                icon = R.drawable.ic_routing_24dp,
                 expanded = muxSettingsExpanded,
                 onExpandedChange = { muxSettingsExpanded = it }
             )
@@ -583,6 +594,7 @@ fun SettingsScreen(
             GlassCard(backdrop) {
             CollapsiblePreferenceGroupHeader(
                 title = stringResource(R.string.title_fragment_settings),
+                icon = R.drawable.ic_routing_24dp,
                 expanded = fragmentSettingsExpanded,
                 onExpandedChange = { fragmentSettingsExpanded = it }
             )
@@ -626,6 +638,7 @@ fun SettingsScreen(
             GlassCard(backdrop) {
             CollapsiblePreferenceGroupHeader(
                 title = stringResource(R.string.title_observatory_settings),
+                icon = R.drawable.ic_subscriptions_24dp,
                 expanded = observatorySettingsExpanded,
                 onExpandedChange = { observatorySettingsExpanded = it }
             )
@@ -681,6 +694,7 @@ fun SettingsScreen(
             GlassCard(backdrop) {
             CollapsiblePreferenceGroupHeader(
                 title = stringResource(R.string.title_advanced),
+                icon = R.drawable.ic_source_code_24dp,
                 expanded = advancedSettingsExpanded,
                 onExpandedChange = { advancedSettingsExpanded = it }
             )
@@ -721,6 +735,7 @@ fun SettingsScreen(
             GlassCard(backdrop) {
             CollapsiblePreferenceGroupHeader(
                 title = stringResource(R.string.title_mode_settings),
+                icon = R.drawable.ic_lock_24dp,
                 expanded = modeSettingsExpanded,
                 onExpandedChange = { modeSettingsExpanded = it }
             )

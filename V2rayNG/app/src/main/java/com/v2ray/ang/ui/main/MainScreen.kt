@@ -238,7 +238,7 @@ fun MainScreen(
                             onOpenLink = { url -> onAction(MainAction.OpenSubscriptionLink(url)) },
                             contentPadding = PaddingValues(
                                 start = 0.dp,
-                                top = topOverlayHeight + 4.dp,
+                                top = (topOverlayHeight - 20.dp).coerceAtLeast(0.dp),
                                 end = 0.dp,
                                 bottom = bottomBarHeight + 8.dp
                             )
@@ -261,9 +261,9 @@ fun MainScreen(
                 enter = fadeIn(tween(240)) + slideInVertically(tween(260)) { -it / 3 },
                 exit = fadeOut(tween(160)) + slideOutVertically(tween(200)) { -it / 3 }
             ) {
-                Column(
-                    modifier = Modifier.onSizeChanged { topOverlayHeightPx = it.height }
-                ) {
+                Box(Modifier.onSizeChanged { topOverlayHeightPx = it.height }) {
+                ProgressiveBlur(backdrop, MaterialTheme.colorScheme.background, Modifier.matchParentSize())
+                Column(modifier = Modifier.padding(bottom = 24.dp)) {
                     MainTopBar(
                         isLoading = isLoading,
                         showSearch = showSearch,
@@ -299,6 +299,7 @@ fun MainScreen(
                         )
                     }
 
+                }
                 }
             }
             AnimatedVisibility(

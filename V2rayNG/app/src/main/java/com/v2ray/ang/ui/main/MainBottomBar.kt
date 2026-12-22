@@ -1,5 +1,7 @@
 package com.v2ray.ang.ui.main
 
+import androidx.compose.material3.FloatingActionButtonDefaults
+import com.v2ray.ang.ui.compose.glassPress
 import com.kyant.backdrop.Backdrop
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -117,6 +119,7 @@ fun MainBottomBar(
                 // The clipped layer is separate from the button so its shadow is never cut off.
                 val trackStyle = if (backdrop != null) {
                     Modifier
+                        .glassPress()
                         .liquidGlass(backdrop, CircleShape, glassSurfaceColor(), glassFallbackColor())
                         .clip(CircleShape)
                 } else {
@@ -128,6 +131,7 @@ fun MainBottomBar(
                 Box(
                     modifier = Modifier
                         .matchParentSize()
+                        .absolutePadding(right = trackHeight + 10.dp)
                         .then(trackStyle)
                         .clickable(onClick = { onAction(MainAction.TestCurrentServer) })
                 )
@@ -137,7 +141,7 @@ fun MainBottomBar(
                             .align(Alignment.CenterStart)
                             .fillMaxWidth()
                             // Room for the button on the right; absolute so it does not flip with the language.
-                            .absolutePadding(left = 20.dp, right = KNOB_SIZE + knobInset + 8.dp),
+                            .absolutePadding(left = 20.dp, right = trackHeight + 26.dp),
                         contentAlignment = Alignment.CenterStart
                     ) {
                         // At most two lines of a fixed line height, shrinking the font if needed, so a longer
@@ -179,12 +183,18 @@ fun MainBottomBar(
                     },
                     modifier = Modifier
                         .align(Alignment.CenterEnd)
-                        .padding(end = knobInset)
-                        .size(KNOB_SIZE),
+                        .size(trackHeight)
+                        .glassPress()
+                        .then(
+                            if (backdrop != null) Modifier.liquidGlass(
+                                backdrop, CircleShape,
+                                if (isRunning) colorFabActive.copy(alpha = 0.55f) else Color.Transparent,
+                                if (isRunning) colorFabActive else glassFallbackColor()
+                            ) else Modifier
+                        ),
                     shape = CircleShape,
-                    containerColor = if (isRunning) colorFabActive
-                    else if (isDarkTheme) colorFabInactiveDark
-                    else colorFabInactiveLight
+                    containerColor = Color.Transparent,
+                    elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp)
                 ) {
                     Icon(
                         painter = if (isRunning) painterResource(R.drawable.ic_stop_24dp)
@@ -192,7 +202,7 @@ fun MainBottomBar(
                         contentDescription = stringResource(
                             if (isRunning) R.string.acc_stop else R.string.acc_start
                         ),
-                        tint = Color.White,
+                        tint = if (isRunning) Color.White else MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier
                             .size(24.dp)
                             .graphicsLayer { rotationZ = rotationAnim.value }

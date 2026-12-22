@@ -1,5 +1,7 @@
 package com.v2ray.ang.ui.main
 
+import com.v2ray.ang.ui.compose.GlassLevel
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import android.os.Build
 import androidx.annotation.DrawableRes
@@ -89,14 +91,15 @@ fun Modifier.liquidGlass(
             Color.White.copy(alpha = 0.24f)
         )
     )
-    val base = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+    val base = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && GlassLevel.factor > 0f) {
+        val k = GlassLevel.factor
         this.drawBackdrop(
             backdrop = backdrop,
             shape = { shape },
             effects = {
                 vibrancy()
-                blur(6f.dp.toPx())
-                lens(16f.dp.toPx(), 32f.dp.toPx())
+                blur((6f * k).dp.toPx())
+                lens((16f * k).coerceAtMost(28f).dp.toPx(), (32f * k).coerceAtMost(56f).dp.toPx())
             },
             onDrawSurface = {
                 drawRect(surfaceColor)
@@ -266,7 +269,8 @@ fun GlassCard(
         modifier = modifier
             .fillMaxWidth()
             .liquidGlass(backdrop, shape, glassSurfaceColor(), glassFallbackColor())
-            .clip(shape),
+            .clip(shape)
+            .animateContentSize(spring(dampingRatio = 0.8f, stiffness = 380f)),
         content = content
     )
 }

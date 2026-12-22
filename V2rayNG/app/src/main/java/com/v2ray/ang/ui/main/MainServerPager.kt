@@ -1,5 +1,7 @@
 package com.v2ray.ang.ui.main
 
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import com.kyant.backdrop.backdrops.layerBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -125,6 +127,8 @@ fun GroupPagerPage(
     }
 
     Box(Modifier.fillMaxSize()) {
+        val cardBackdrop = rememberLayerBackdrop()
+        Box(Modifier.layerBackdrop(cardBackdrop)) {
         ServerListPage(
             rows = groupState.rows,
             selectedGuid = selectedGuid,
@@ -141,8 +145,10 @@ fun GroupPagerPage(
             },
             contentPadding = listPadding
         )
+        }
         if (usageInfo != null) {
             SubscriptionInfoCard(
+                backdrop = cardBackdrop,
                 info = usageInfo,
                 fallbackTitle = groupTitle,
                 onOpenLink = onOpenLink,
